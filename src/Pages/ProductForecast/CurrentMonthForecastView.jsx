@@ -129,7 +129,7 @@ export const CurrentMonthForecastView = () => {
             company: row.company,
             assign_to_email: Array.isArray(row.assign_to_email)
               ? row.assign_to_email.join(", ")
-              : row.assign_to_email ?? "",
+              : row.assign_to_email || "",
             product: row.product,
             forecast: row.forecast,
             actual: row.actual,
