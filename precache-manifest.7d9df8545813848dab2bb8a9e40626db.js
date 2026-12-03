@@ -1,23 +1,23 @@
 self.__precacheManifest = [
   {
-    "revision": "b736a37d4b67fc73afd8",
+    "revision": "8c84fe0bbd03f22a070b",
     "url": "/crm-frontend/static/css/main.1ddaca65.chunk.css"
   },
   {
-    "revision": "b736a37d4b67fc73afd8",
-    "url": "/crm-frontend/static/js/main.fa1aed6a.chunk.js"
+    "revision": "8c84fe0bbd03f22a070b",
+    "url": "/crm-frontend/static/js/main.c27b5581.chunk.js"
   },
   {
     "revision": "a6090e8b202c5f7b87d0",
     "url": "/crm-frontend/static/js/runtime~main.e039d1bd.js"
   },
   {
-    "revision": "238fa281bf42cd77ff7d",
+    "revision": "8ef505fd828391814918",
     "url": "/crm-frontend/static/css/2.494af1e7.chunk.css"
   },
   {
-    "revision": "238fa281bf42cd77ff7d",
-    "url": "/crm-frontend/static/js/2.f3bfbf77.chunk.js"
+    "revision": "8ef505fd828391814918",
+    "url": "/crm-frontend/static/js/2.89dced6c.chunk.js"
   },
   {
     "revision": "ad952467d76d33e953b7",
@@ -64,7 +64,7 @@ self.__precacheManifest = [
     "url": "/crm-frontend/static/media/MAINTENANCE.2a4fa97a.gif"
   },
   {
-    "revision": "d0f0e5c1c4e4a88e76bcb6f04135257d",
+    "revision": "d14a14112c26ba57b4bc189b11ace074",
     "url": "/crm-frontend/index.html"
   }
 ];
