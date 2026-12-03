@@ -28,6 +28,7 @@ import SearchComponent from "../../Components/SearchComponent ";
 import { MessageAlert } from "../../Components/MessageAlert";
 import { CustomDownloadLoader } from "../../Components/CustomDownloadLoader";
 import { CustomLoader } from "../../Components/CustomLoader";
+import { buildSalesPersonFilterOptions } from "./salesPersonFilterOptions";
 
 export const CustomerHavingForecastView = () => {
   const [open, setOpen] = useState(false);
@@ -43,7 +44,6 @@ export const CustomerHavingForecastView = () => {
 
   const [isPrinting, setIsPrinting] = useState(false);
   const UserData = useSelector((state) => state.auth.profile);
-  const assignedOption = UserData.sales_customer_user_forecast || [];
 
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [downloadedMB, setDownloadedMB] = useState(0);
@@ -51,7 +51,6 @@ export const CustomerHavingForecastView = () => {
   const [isDisabled, setIsDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [DownloadOpen, setDownloadOpen] = useState(false);
-  console.log("userData is :", UserData);
   // Get the current date, month, and year
   const currentDate = new Date();
   const currentMonth = currentDate.getMonth();
@@ -82,6 +81,12 @@ export const CustomerHavingForecastView = () => {
     "rushilsalian13@glutape.com",
     "it1@glutape.com",
   ];
+  // Profile list (prod after login) + emails visible in loaded table rows.
+  const salesPersonOptions = buildSalesPersonFilterOptions(
+    UserData.sales_customer_user_forecast,
+    customerHavingForecast,
+    "assign_to_email",
+  );
   // Define the months array
   const months = [
     "Jan",
@@ -335,32 +340,7 @@ export const CustomerHavingForecastView = () => {
                     sx={{ minWidth: 150 }}
                     onChange={(event, value) => handleFilterChange(value)}
                     value={salesPersonByFilter}
-                    options={
-                      isSupplyChain
-                        ? emails
-                        : assignedOption.length > 0 &&
-                          assignedOption
-                            .filter(
-                              (option) =>
-                                option.groups.includes("Sales Manager") || // option.groups === "Sales Manager" ||
-                                option.groups.includes("Sales Executive") ||
-                                option.groups.includes(
-                                  "Sales Deputy Manager",
-                                ) ||
-                                option.groups.includes(
-                                  "Sales Assistant Deputy Manager",
-                                ) ||
-                                option.groups.includes(
-                                  "Sales Manager(Retailer)",
-                                ) ||
-                                option.groups.includes("Customer Service") || // option.groups === "Customer Service" ||
-                                option.groups.includes("Director") ||
-                                option.groups.includes(
-                                  "Customer Relationship Executive",
-                                ),
-                            )
-                            .map((option) => option.email)
-                    }
+                    options={isSupplyChain ? emails : salesPersonOptions}
                     getOptionLabel={(option) => option}
                     label="Filter By Sales Person"
                   />

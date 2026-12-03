@@ -26,6 +26,7 @@ import CustomAutocomplete from "../../Components/CustomAutocomplete";
 import { useNotificationHandling } from "../../Components/useNotificationHandling ";
 import { MessageAlert } from "../../Components/MessageAlert";
 import SearchComponent from "../../Components/SearchComponent ";
+import { buildSalesPersonFilterOptions } from "./salesPersonFilterOptions";
 
 export const CustomerNotHavingForecastView = () => {
   const [open, setOpen] = useState(false);
@@ -48,8 +49,6 @@ export const CustomerNotHavingForecastView = () => {
 
   const [isPrinting, setIsPrinting] = useState(false);
   const UserData = useSelector((state) => state.auth.profile);
-  const assignedOption = UserData.sales_customer_user_forecast || [];
-  console.log("Assigned option is :", assignedOption);
   const { handleSuccess, handleError, handleCloseSnackbar, alertInfo } =
     useNotificationHandling();
 
@@ -240,6 +239,12 @@ export const CustomerNotHavingForecastView = () => {
     "rushilsalian13@glutape.com",
     "it1@glutape.com",
   ];
+  // Profile list (prod after login) + emails visible in loaded table rows.
+  const salesPersonOptions = buildSalesPersonFilterOptions(
+    UserData.sales_customer_user_forecast,
+    customerNotHavingForecast,
+    "assign_to_email",
+  );
 
   const handleReset = () => {
     setSearchQuery("");
@@ -336,32 +341,7 @@ export const CustomerNotHavingForecastView = () => {
                     sx={{ minWidth: 150 }}
                     onChange={(event, value) => handleFilterChange(value)}
                     value={salesPersonByFilter}
-                    options={
-                      isSupplyChain
-                        ? emails
-                        : assignedOption.length > 0 &&
-                          assignedOption
-                            .filter(
-                              (option) =>
-                                option.groups.includes("Sales Manager") || // option.groups === "Sales Manager" ||
-                                option.groups.includes("Sales Executive") ||
-                                option.groups.includes(
-                                  "Sales Deputy Manager",
-                                ) ||
-                                option.groups.includes(
-                                  "Sales Assistant Deputy Manager",
-                                ) ||
-                                option.groups.includes(
-                                  "Sales Manager(Retailer)",
-                                ) ||
-                                option.groups.includes("Customer Service") || // option.groups === "Customer Service" ||
-                                option.groups.includes("Director") ||
-                                option.groups.includes(
-                                  "Customer Relationship Executive",
-                                ),
-                            )
-                            .map((option) => option.email)
-                    }
+                    options={isSupplyChain ? emails : salesPersonOptions}
                     getOptionLabel={(option) => option}
                     label="Filter By Sales Person"
                   />

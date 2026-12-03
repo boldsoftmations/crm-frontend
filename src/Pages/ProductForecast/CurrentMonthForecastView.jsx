@@ -23,6 +23,7 @@ import SearchComponent from "../../Components/SearchComponent ";
 import { MessageAlert } from "../../Components/MessageAlert";
 import { useNotificationHandling } from "../../Components/useNotificationHandling ";
 import CustomTextField from "../../Components/CustomTextField";
+import { buildSalesPersonFilterOptions } from "./salesPersonFilterOptions";
 
 export const CurrentMonthForecastView = () => {
   const [open, setOpen] = useState(false);
@@ -37,8 +38,6 @@ export const CurrentMonthForecastView = () => {
   const csvLinkRef = useRef(null);
   const [isPrinting, setIsPrinting] = useState(false);
   const UserData = useSelector((state) => state.auth.profile);
-  const assignedOption = UserData.sales_customer_user_forecast || [];
-  console.log(assignedOption);
   const [startDate, setStartDate] = useState("");
   const { handleSuccess, handleError, handleCloseSnackbar, alertInfo } =
     useNotificationHandling();
@@ -91,6 +90,12 @@ export const CurrentMonthForecastView = () => {
     "rushilsalian13@glutape.com",
     "it1@glutape.com",
   ];
+  // Profile list (prod after login) + emails visible in loaded table rows.
+  const salesPersonOptions = buildSalesPersonFilterOptions(
+    UserData.sales_customer_user_forecast,
+    currentMonthForecast,
+    "assign_to_email",
+  );
 
   const handleDownload = async () => {
     try {
@@ -122,7 +127,9 @@ export const CurrentMonthForecastView = () => {
           const forecast_achieved = row.forecast - sumValue;
           return {
             company: row.company,
-            assign_to_email: row.assign_to_email.join[","],
+            assign_to_email: Array.isArray(row.assign_to_email)
+              ? row.assign_to_email.join(", ")
+              : row.assign_to_email ?? "",
             product: row.product,
             forecast: row.forecast,
             actual: row.actual,
@@ -294,32 +301,7 @@ export const CurrentMonthForecastView = () => {
                     sx={{ minWidth: 150 }}
                     onChange={(event, value) => handleFilterChange(value)}
                     value={salesPersonByFilter}
-                    options={
-                      isSupplyChain
-                        ? emails
-                        : assignedOption.length > 0 &&
-                          assignedOption
-                            .filter(
-                              (option) =>
-                                option.groups.includes("Sales Manager") || // option.groups === "Sales Manager" ||
-                                option.groups.includes("Sales Executive") ||
-                                option.groups.includes(
-                                  "Sales Deputy Manager",
-                                ) ||
-                                option.groups.includes(
-                                  "Sales Assistant Deputy Manager",
-                                ) ||
-                                option.groups.includes(
-                                  "Sales Manager(Retailer)",
-                                ) ||
-                                option.groups.includes("Customer Service") || // option.groups === "Customer Service" ||
-                                option.groups.includes("Director") ||
-                                option.groups.includes(
-                                  "Customer Relationship Executive",
-                                ),
-                            )
-                            .map((option) => option.email)
-                    }
+                    options={isSupplyChain ? emails : salesPersonOptions}
                     getOptionLabel={(option) => option}
                     label="Filter By Sales Person"
                   />
