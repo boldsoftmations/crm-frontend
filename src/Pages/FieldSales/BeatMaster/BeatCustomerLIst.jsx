@@ -15,6 +15,26 @@ import CustomSnackbar from "../../../Components/CustomerSnackbar";
 import { CustomLoader } from "../../../Components/CustomLoader";
 import MasterService from "../../../services/MasterService";
 
+const BUSINESS_VERTICAL_LABELS = {
+  industrial_customer: "Industrial",
+  distribution_customer: "Distribution",
+  trading_customer: "Trading",
+  "Exclusive Distribution Customer": "Exclusive Distribution",
+  "Industrial Customer": "Industrial",
+  "Distribution Customer": "Distribution",
+  "Trading Customer": "Trading",
+};
+
+const formatBusinessVertical = (value) => {
+  if (!value) return "—";
+  if (BUSINESS_VERTICAL_LABELS[value]) return BUSINESS_VERTICAL_LABELS[value];
+  const asText = String(value)
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+    .replace(/ Customer$/i, "");
+  return asText || "—";
+};
+
 // Styled components
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -165,7 +185,7 @@ export const ViewCustomerList = ({
                       {row.pincode}
                     </StyledTableCell>
                     <StyledTableCell align="center">
-                      {(row.type_of_customer || "").replace(/ Customer$/, "")}
+                      {formatBusinessVertical(row.type_of_customer)}
                     </StyledTableCell>
                     <StyledTableCell align="center">
                       <Button

@@ -43,8 +43,10 @@ import { SalesInvoiceAllTab } from "../Pages/Invoice/SalesInvoice/SalesInvoiceAl
 import { AllTabView } from "../Pages/StateAndCity/AllTAbView";
 import { ViewMasterActivitiesList } from "../Pages/MasterActivityList/ViewMasterActivitiesList";
 import { FieldSalesAllTabView } from "../Pages/FieldSales/FieldSalesAllTab";
+import { SupportTicketList } from "../Pages/FieldSales/SupportTickets/SupportTicketList";
 import { AllSRFTab } from "../Pages/Cutomers/SRF/AllSRFTab";
 import { ViewMasterBeat } from "../Pages/FieldSales/BeatMaster/ViewMasterBeat";
+import { SalesFieldDashboard } from "../Pages/Analytics/SalesFieldDashboard";
 import LeadSummary from "../Pages/MasterLeadSummary/LeadSummary";
 import FactoryMaster from "../Pages/MasterFactory/FactoryMaster";
 import Maintaince from "../Pages/Maintanace/Maintaince";
@@ -438,6 +440,22 @@ export const RouteScreen = () => {
             element={
               <PrivateRoute>
                 <FieldSalesAllTabView />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/sales-field/analytics"
+            element={
+              <PrivateRoute>
+                <SalesFieldDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/support-tickets"
+            element={
+              <PrivateRoute>
+                <SupportTicketList />
               </PrivateRoute>
             }
           />

@@ -120,6 +120,8 @@ export const LeadsTracking = () => {
           name: row.name,
           stage: row.stage,
           source: row.source,
+          created_from: row.created_from,
+          lead_type: row.lead_type,
           updation_date: row.updation_date,
         };
       });
@@ -152,6 +154,8 @@ export const LeadsTracking = () => {
     { label: "Stage", key: "stage" },
     { label: "City", key: "city" },
     { label: "Source", key: "source" },
+    { label: "Created From", key: "created_from" },
+    { label: "Lead Type", key: "lead_type" },
     { label: "Updation Date", key: "updation_date" },
   ];
   return (
@@ -268,6 +272,8 @@ export const LeadsTracking = () => {
                   <StyledTableCell align="center">Stage</StyledTableCell>
                   <StyledTableCell align="center">City</StyledTableCell>
                   <StyledTableCell align="center">Source</StyledTableCell>
+                  <StyledTableCell align="center">Created From</StyledTableCell>
+                  <StyledTableCell align="center">Lead Type</StyledTableCell>
                   <StyledTableCell align="center">Updated Date</StyledTableCell>
                 </TableRow>
               </TableHead>
@@ -296,6 +302,12 @@ export const LeadsTracking = () => {
                     <StyledTableCell align="center">{row.city}</StyledTableCell>
                     <StyledTableCell align="center">
                       {row.source}
+                    </StyledTableCell>
+                    <StyledTableCell align="center">
+                      {row.created_from}
+                    </StyledTableCell>
+                    <StyledTableCell align="center">
+                      {row.lead_type}
                     </StyledTableCell>
                     <StyledTableCell align="center">
                       {row.updation_date}

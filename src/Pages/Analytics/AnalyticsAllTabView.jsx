@@ -8,7 +8,6 @@ import { CustomTabs } from "../../Components/CustomTabs";
 import { TopCustomerView } from "./TopCustomerView";
 import { CRReport } from "./CRreport";
 import { ViewSalesQuantityAnalysis } from "./Sales Quantity Analysis/ViewSalesQuantityAnalysis";
-import { SalesFieldDashboard } from "./SalesFieldDashboard";
 import SalesParchaseAnalaysis from "./Sales Quantity Analysis/SalesParchaseAnalaysis";
 // import { MisReportView } from "./MIS Report/MisReportView";
 // import { MisReportView } from "./MIS Report/MisReportView";
@@ -71,11 +70,6 @@ export const AnalyticsAllTabView = () => {
         "Business Development Manager",
       ],
       component: <TeamWiseDashboard />,
-    },
-    {
-      label: "Field Sales",
-      roles: ["Director", "Sales Manager", "Sales Manager(Retailer)"],
-      component: <SalesFieldDashboard />,
     },
     {
       label: "Distribution",

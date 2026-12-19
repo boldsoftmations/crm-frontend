@@ -241,6 +241,8 @@ export const DuplicateLead = () => {
                   <StyledTableCell align="center">GST NO.</StyledTableCell>
                   <StyledTableCell align="center">PAN NO.</StyledTableCell>
                   <StyledTableCell align="center">ASSIGNED TO</StyledTableCell>
+                  <StyledTableCell align="center">CREATED FROM</StyledTableCell>
+                  <StyledTableCell align="center">LEAD TYPE</StyledTableCell>
                   <StyledTableCell align="center">Action</StyledTableCell>
                 </TableRow>
               </TableHead>
@@ -278,6 +280,12 @@ export const DuplicateLead = () => {
                         </StyledTableCell>
                         <StyledTableCell align="center">
                           {row.assigned_to}
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          {row.created_from}
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          {row.lead_type}
                         </StyledTableCell>
                         <StyledTableCell
                           align="center"

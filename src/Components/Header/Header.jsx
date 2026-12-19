@@ -27,6 +27,7 @@ import { ListItems } from "./ListItems";
 import TaskService from "../../services/TaskService";
 import TaskPopup from "./TaskPopup";
 import { Popup } from "../Popup";
+import { FieldSalesPiAlert } from "./FieldSalesPiAlert";
 
 const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",
@@ -216,6 +217,13 @@ export const Header = () => {
       >
         <TaskPopup tasks={task} closePopup={closePopup} />
       </Popup>
+      <FieldSalesPiAlert
+        groups={
+          auth.profile && Array.isArray(auth.profile.groups)
+            ? auth.profile.groups
+            : []
+        }
+      />
     </div>
   );
 };

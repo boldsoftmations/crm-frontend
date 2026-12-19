@@ -1,6 +1,61 @@
 import CustomAxios from "./api";
 
-const getAllLeads = (page, funnelVlue, filter, filterValue, searchValue) => {
+/** Legacy "Field Sales" / "field sales" reference labels → Sales Field app. */
+const SALES_FIELD_LABEL = "Sales Field";
+
+const normalizeReferenceKey = (value) =>
+  String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+export const isSalesFieldReferenceFilter = (value) => {
+  const key = normalizeReferenceKey(value);
+  return key === "sales field" || key === "field sales";
+};
+
+/** Drop Field Sales aliases; ensure a single "Sales Field" option. */
+export const normalizeReferenceFilterOptions = (rows) => {
+  const list = Array.isArray(rows) ? rows : [];
+  const out = [];
+  let hasSalesField = false;
+
+  for (const row of list) {
+    const source = typeof row === "string" ? row : row && row.source;
+    if (!source) continue;
+    if (isSalesFieldReferenceFilter(source)) {
+      if (!hasSalesField) {
+        out.push(
+          typeof row === "string"
+            ? SALES_FIELD_LABEL
+            : { ...row, source: SALES_FIELD_LABEL },
+        );
+        hasSalesField = true;
+      }
+      continue;
+    }
+    out.push(row);
+  }
+
+  if (!hasSalesField) {
+    out.unshift(
+      typeof list[0] === "string"
+        ? SALES_FIELD_LABEL
+        : { id: null, source: SALES_FIELD_LABEL },
+    );
+  }
+
+  return out;
+};
+
+const getAllLeads = (
+  page,
+  funnelVlue,
+  filter,
+  filterValue,
+  searchValue,
+  fixedFilters,
+) => {
   // Constructing the query parameters
   const params = new URLSearchParams();
 
@@ -12,13 +67,36 @@ const getAllLeads = (page, funnelVlue, filter, filterValue, searchValue) => {
     params.append("funnel", funnelVlue);
   }
 
-  if (filter && filterValue) {
-    params.append(filter, filterValue);
+  let activeFilter = filter;
+  let activeFilterValue = filterValue;
+  const mergedFixed = {
+    ...(fixedFilters && typeof fixedFilters === "object" ? fixedFilters : {}),
+  };
+
+  // Reference "Sales Field" → created_from=sales_field (app-originated leads).
+  if (
+    activeFilter === "references__source" &&
+    isSalesFieldReferenceFilter(activeFilterValue)
+  ) {
+    activeFilter = null;
+    activeFilterValue = null;
+    mergedFixed.created_from = "sales_field";
+  }
+
+  if (activeFilter && activeFilterValue) {
+    params.append(activeFilter, activeFilterValue);
   }
 
   if (searchValue) {
     params.append("search", searchValue);
   }
+
+  // e.g. { created_from: 'sales_field' } — New Leads shows Sales Field app only
+  Object.entries(mergedFixed).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      params.append(key, value);
+    }
+  });
 
   // Sending a GET request with query parameters
   return CustomAxios.get(`api/lead/list-lead/?${params.toString()}`);
@@ -70,7 +148,11 @@ const getAllUnassignedData = (page, filterValue, searchValue) => {
   }
 
   if (filterValue) {
-    params.append("references__source", filterValue);
+    if (isSalesFieldReferenceFilter(filterValue)) {
+      params.append("created_from", "sales_field");
+    } else {
+      params.append("references__source", filterValue);
+    }
   }
 
   if (searchValue) {
@@ -97,7 +179,10 @@ const updateLeads = (id, data) => {
 };
 
 const getAllRefernces = () => {
-  return CustomAxios.get(`/api/lead/list-references`);
+  return CustomAxios.get(`/api/lead/list-references`).then((res) => ({
+    ...res,
+    data: normalizeReferenceFilterOptions(res.data),
+  }));
 };
 
 const createRefernces = (data) => {
@@ -274,7 +359,11 @@ const LeadsRecordDatas = (page, search, stage, reference) => {
   }
 
   if (reference) {
-    params.append("references__source", reference);
+    if (isSalesFieldReferenceFilter(reference)) {
+      params.append("created_from", "sales_field");
+    } else {
+      params.append("references__source", reference);
+    }
   }
 
   return CustomAxios.get(`api/lead/assign-leads/?${params.toString()}`);

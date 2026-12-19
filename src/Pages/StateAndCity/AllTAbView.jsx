@@ -5,6 +5,7 @@ import { ViewCountry } from "./ViewCountry";
 import { ViewState } from "./State/ViewState";
 import { ViewCity } from "./City/ViewCity";
 import { ViewPincode } from "./Pincode/ViewPincode";
+import { ViewPincodeArea } from "./PincodeArea/ViewPincodeArea";
 import ZoneListView from "./ZoneList/ZoneListView";
 import { MergePincodeView } from "./MergePinCode/MergePincodeView";
 import ViewPincodeAuditLog from "./PincodeAuditLog/ViewPincodeAuditLog";
@@ -44,6 +45,11 @@ export const AllTabView = () => {
       label: "Pin Code",
       allowed: canView,
       component: <ViewPincode />,
+    },
+    {
+      label: "Area(s) of Pincode",
+      allowed: canView,
+      component: <ViewPincodeArea />,
     },
     {
       label: "Merge Pin Code",

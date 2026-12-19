@@ -17,7 +17,6 @@ import { MessageAlert } from "../../Components/MessageAlert";
 import { CustomLoader } from "../../Components/CustomLoader";
 import { useNotificationHandling } from "../../Components/useNotificationHandling ";
 import CustomerServices from "../../services/CustomerService";
-import { Popup } from "../../Components/Popup";
 import CustomAutocomplete from "../../Components/CustomAutocomplete";
 import MasterService from "../../services/MasterService";
 import SearchComponent from "../../Components/SearchComponent ";
@@ -26,35 +25,16 @@ export const MasterLeadsData = ({
   getbeatCustomers,
   setOpenPopup,
   recordId,
+  setRecordId,
 }) => {
   const [open, setOpen] = useState(false);
   const [leadsData, setLeadsData] = useState([]);
-  const [modalOpen, setModalOpen] = useState(false);
   const [beat, setBeat] = useState("");
   const [pincode, setPincode] = useState("");
   const [selectedLeads, setSelectedLeads] = useState([]);
   const [beatData, setBeatData] = useState([]);
   const { handleSuccess, handleError, handleCloseSnackbar, alertInfo } =
     useNotificationHandling();
-
-  const getLeadsMasterListByPincode = useCallback(async () => {
-    try {
-      setOpen(true);
-      const response = await CustomerServices.getLeadsMasterListByPincode(
-        pincode
-      );
-      setLeadsData(response.data);
-    } catch (error) {
-      handleError(error);
-      console.log("while getting company details", error);
-    } finally {
-      setOpen(false);
-    }
-  }, [pincode]);
-
-  useEffect(() => {
-    getLeadsMasterListByPincode();
-  }, [getLeadsMasterListByPincode]);
 
   useEffect(() => {
     const getAllMasterBeat = async () => {
@@ -68,23 +48,64 @@ export const MasterLeadsData = ({
         setOpen(false);
       }
     };
-    getAllMasterBeat();
-  }, []);
+    if (!recordId) {
+      getAllMasterBeat();
+    }
+  }, [recordId]);
 
-  const allCustomerIds = useMemo(
+  const getLeadsMasterListByPincode = useCallback(async () => {
+    if (!pincode) {
+      setLeadsData([]);
+      return;
+    }
+
+    if (!recordId && !beat) {
+      setLeadsData([]);
+      handleError("Please select a beat before searching by pincode.");
+      return;
+    }
+
+    try {
+      setOpen(true);
+      const options = recordId ? { lead_beat: recordId } : { beat };
+      const response = await CustomerServices.getLeadsMasterListByPincode(
+        pincode,
+        options,
+      );
+      setLeadsData(response.data || []);
+      setSelectedLeads([]);
+    } catch (error) {
+      setLeadsData([]);
+      setSelectedLeads([]);
+      handleError(error);
+      console.log("while getting leads details", error);
+    } finally {
+      setOpen(false);
+    }
+  }, [pincode, beat, recordId]);
+
+  useEffect(() => {
+    if (pincode) {
+      getLeadsMasterListByPincode();
+    } else {
+      setLeadsData([]);
+      setSelectedLeads([]);
+    }
+  }, [getLeadsMasterListByPincode, pincode]);
+
+  const allLeadIds = useMemo(
     () => leadsData.map((comp) => comp.lead_id),
-    [leadsData]
+    [leadsData],
   );
 
   const isAllSelected =
-    selectedLeads.length === allCustomerIds.length && allCustomerIds.length > 0;
+    selectedLeads.length === allLeadIds.length && allLeadIds.length > 0;
   const isIndeterminate =
-    selectedLeads.length > 0 && selectedLeads.length < allCustomerIds.length;
+    selectedLeads.length > 0 && selectedLeads.length < allLeadIds.length;
 
   const handleCheckboxChange = (id) => {
-    console.log(id);
     setSelectedLeads((prev) =>
-      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id],
     );
   };
 
@@ -92,23 +113,21 @@ export const MasterLeadsData = ({
     if (isAllSelected || isIndeterminate) {
       setSelectedLeads([]);
     } else {
-      setSelectedLeads(allCustomerIds);
+      setSelectedLeads(allLeadIds);
     }
   };
 
   const Tableheaders = useMemo(
     () => ["NAME", "STAGE", "CITY", "STATE", "PINCODE"],
-    []
+    [],
   );
 
-  //open modal
-  const HandleOpenModal = (item) => {
-    setSelectedLeads(item);
-    setModalOpen(true);
-  };
+  const updateAssigned = async () => {
+    if (!recordId && !beat) {
+      handleError("Please select a beat before assigning leads.");
+      return;
+    }
 
-  //beat to sales person
-  const updateAssigned = async (e) => {
     try {
       setOpen(true);
 
@@ -118,16 +137,18 @@ export const MasterLeadsData = ({
       const response = recordId
         ? await CustomerServices.updateLeadsBeatPlan(recordId, payload)
         : await CustomerServices.addLeadsintoBeatName(payload);
-      const successMessage = response.data.message;
-      handleSuccess(successMessage);
+      handleSuccess(response.data.message);
 
       setTimeout(() => {
-        setModalOpen(false);
+        if (typeof setRecordId === "function") {
+          setRecordId(null);
+        }
         setSelectedLeads([]);
         getbeatCustomers();
         setOpenPopup();
       }, 500);
     } catch (error) {
+      handleError(error);
       console.log(error);
     } finally {
       setOpen(false);
@@ -135,12 +156,26 @@ export const MasterLeadsData = ({
   };
 
   const handleSearch = (query) => {
+    if (!recordId && !beat) {
+      handleError("Please select a beat before searching by pincode.");
+      return;
+    }
     setPincode(query);
   };
 
   const handleReset = () => {
     setPincode("");
+    setLeadsData([]);
+    setSelectedLeads([]);
   };
+
+  const handleBeatChange = (_e, value) => {
+    setBeat(value || "");
+    setLeadsData([]);
+    setSelectedLeads([]);
+    setPincode("");
+  };
+
   return (
     <>
       <MessageAlert
@@ -159,18 +194,30 @@ export const MasterLeadsData = ({
             borderRadius: "4px",
             display: "flex",
             flexDirection: "column",
-            backgroundColor: "rgb(255, 255, 255)", // set background color to default Paper color
+            backgroundColor: "rgb(255, 255, 255)",
           }}
         >
           <Box sx={{ marginBottom: 2, display: "flex", alignItems: "center" }}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={4}>
+            <Grid container spacing={2} alignItems="center">
+              {!recordId && (
+                <Grid item xs={12} sm={6} md={3}>
+                  <CustomAutocomplete
+                    size="small"
+                    value={beat || null}
+                    onChange={handleBeatChange}
+                    options={beatData.map((option) => option.name)}
+                    getOptionLabel={(option) => `${option}`}
+                    label="Select beat Name"
+                  />
+                </Grid>
+              )}
+              <Grid item xs={12} sm={6} md={recordId ? 4 : 3}>
                 <SearchComponent
                   onSearch={handleSearch}
                   onReset={handleReset}
                 />
               </Grid>
-              <Grid item xs={12} sm={12} md={4}>
+              <Grid item xs={12} sm={12} md={recordId ? 4 : 3}>
                 <h3
                   style={{
                     textAlign: "center",
@@ -182,27 +229,17 @@ export const MasterLeadsData = ({
                   Leads List
                 </h3>
               </Grid>
-              <Grid item xs={12} sm={6} md={4}>
-                {!recordId && selectedLeads.length > 0 && (
-                  <Button
-                    variant="contained"
-                    onClick={() => HandleOpenModal(selectedLeads)}
-                  >
-                    Assign to beat
-                  </Button>
-                )}
-
-                {recordId && selectedLeads.length > 0 && (
+              <Grid item xs={12} sm={6} md={3}>
+                {selectedLeads.length > 0 && (
                   <Button
                     variant="contained"
                     color="primary"
                     onClick={updateAssigned}
                   >
-                    Submit
+                    {recordId ? "Submit" : "Assign to beat"}
                   </Button>
                 )}
               </Grid>
-              <Grid item xs={12} sm={6} md={4}></Grid>
             </Grid>
           </Box>
 
@@ -249,7 +286,7 @@ export const MasterLeadsData = ({
               </TableHead>
               <TableBody>
                 {leadsData.map((row) => (
-                  <StyledTableRow key={row.id}>
+                  <StyledTableRow key={row.lead_id || row.id}>
                     <StyledTableCell align="center">
                       <Checkbox
                         checked={selectedLeads.includes(row.lead_id)}
@@ -276,46 +313,6 @@ export const MasterLeadsData = ({
               </TableBody>
             </Table>
           </TableContainer>
-
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              // marginTop: "2em",
-            }}
-          ></div>
-
-          <Popup
-            maxWidth={"xl"}
-            title={"Assign to Beat "}
-            openPopup={modalOpen}
-            setOpenPopup={setModalOpen}
-          >
-            <Grid container spacing={2}>
-              <Grid item xs={12}>
-                <CustomAutocomplete
-                  sx={{
-                    minWidth: 260,
-                  }}
-                  size="small"
-                  onChange={(e, value) => setBeat(value)}
-                  options={beatData.map((option) => option.name)}
-                  getOptionLabel={(option) => `${option}`}
-                  label={"Select beat Name"}
-                />
-              </Grid>
-
-              <Grid item xs={12}>
-                <Button
-                  variant="contained"
-                  color="success"
-                  onClick={updateAssigned}
-                >
-                  Submit
-                </Button>
-              </Grid>
-            </Grid>
-          </Popup>
         </div>
       </div>
     </>
@@ -327,13 +324,13 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
     color: theme.palette.common.white,
     padding: 10,
     fontSize: 12,
-    backgroundColor: "#006BA1", // Remove padding from header cells
+    backgroundColor: "#006BA1",
     fontWeight: "bold",
     textTransform: "uppercase",
   },
   [`&.${tableCellClasses.body}`]: {
     fontSize: 12,
-    padding: 8, // Remove padding from body cells
+    padding: 8,
   },
 }));
 
@@ -341,7 +338,6 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
     backgroundColor: theme.palette.action.hover,
   },
-  // hide last border
   "&:last-child td, &:last-child th": {
     border: 0,
   },

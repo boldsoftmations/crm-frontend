@@ -34,21 +34,31 @@ const getAllCustomerData = (
   return CustomAxios.get(`/api/customer/list-company/?${params.toString()}`);
 };
 
-const getAllCustomerMasterList = (pincode) => {
-  // Sending a GET request with query parameters
+const getAllCustomerMasterList = (pincode, options = {}) => {
   const params = new URLSearchParams();
 
   if (pincode) {
     params.append("pincode", pincode);
   }
+  if (options.beat) {
+    params.append("beat", options.beat);
+  }
+  if (options.customer_beat) {
+    params.append("customer_beat", options.customer_beat);
+  }
   return CustomAxios.get(`/api/customer/active-customer/?${params.toString()}`);
 };
 
-const getLeadsMasterListByPincode = (pincode) => {
-  // Sending a GET request with query parameters
+const getLeadsMasterListByPincode = (pincode, options = {}) => {
   const params = new URLSearchParams();
   if (pincode) {
     params.append("pincode", pincode);
+  }
+  if (options.beat) {
+    params.append("beat", options.beat);
+  }
+  if (options.lead_beat) {
+    params.append("lead_beat", options.lead_beat);
   }
   return CustomAxios.get(`/api/lead/active-lead/?${params.toString()}`);
 };

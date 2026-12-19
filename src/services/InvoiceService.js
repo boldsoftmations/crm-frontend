@@ -138,6 +138,16 @@ const createCustomerProformaInvoiceData = (data) => {
   return CustomAxios.post("/api/invoice/list-company-pi/", data);
 };
 
+const getFieldSalesScreenNotifications = () => {
+  return CustomAxios.get("/api/invoice/field-sales-screen-notifications/");
+};
+
+const markFieldSalesScreenNotificationSeen = (id) => {
+  return CustomAxios.post(
+    `/api/invoice/field-sales-screen-notifications/${id}/seen/`,
+  );
+};
+
 const getCustomerProformaInvoiceDataByID = (id) => {
   return CustomAxios.get(`/api/invoice/list-company-pi/${id}`);
 };
@@ -598,6 +608,8 @@ const InvoiceServices = {
   getLeadsProformaInvoiceDataByID,
   updateLeadsProformaInvoiceData,
   createCustomerProformaInvoiceData,
+  getFieldSalesScreenNotifications,
+  markFieldSalesScreenNotificationSeen,
   getCustomerProformaInvoiceDataByID,
   updateCustomerProformaInvoiceData,
   getOrderBookData,

@@ -76,6 +76,8 @@ export const LeadScoring = () => {
     "Lead Score",
     "Assigned To",
     "reference",
+    "Created From",
+    "Lead Type",
     "Action",
   ];
 
@@ -182,6 +184,12 @@ export const LeadScoring = () => {
                     </StyledTableCell>
                     <StyledTableCell align="center">
                       {row.reference}
+                    </StyledTableCell>
+                    <StyledTableCell align="center">
+                      {row.created_from}
+                    </StyledTableCell>
+                    <StyledTableCell align="center">
+                      {row.lead_type}
                     </StyledTableCell>
 
                     <StyledTableCell align="center">

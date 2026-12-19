@@ -1,13 +1,22 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import { CustomTabs } from "../../../Components/CustomTabs";
 import { ApprovePi } from "./ApprovePi";
 import { ActivePI } from "./ActivePI";
 import { PriceApprovalPI } from "./PriceApprovalPI";
 import { AllProformaInvoice } from "./AllProformaInvoice";
 
+const TAB_KEYS = {
+  approve: 0,
+  active: 1,
+  "price-approval": 2,
+  all: 3,
+};
+
 export const AllPerformaInvoiceTabView = () => {
   const userData = useSelector((state) => state.auth.profile);
+  const location = useLocation();
 
   const isInGroups = (...groups) => {
     return (
@@ -113,6 +122,19 @@ export const AllPerformaInvoiceTabView = () => {
       setActiveTab(visibleTabs[0].index);
     }
   }, [visibleTabs, visibleTabIndexes, activeTab]);
+
+  useEffect(() => {
+    const requestedTab = location.state && location.state.proformaTab;
+    const tabIndex = TAB_KEYS[requestedTab];
+    if (tabIndex === undefined) return;
+    const match = tabs.find((tab) => tab.index === tabIndex && tab.visible);
+    if (!match) return;
+    const visibleIndex = visibleTabs.findIndex(
+      (tab) => tab.label === match.label,
+    );
+    if (visibleIndex === -1) return;
+    setActiveTab(visibleTabIndexes[visibleIndex]);
+  }, [location.state, tabs, visibleTabs, visibleTabIndexes]);
 
   return (
     <div>

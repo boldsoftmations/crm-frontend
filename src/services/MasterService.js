@@ -1,4 +1,5 @@
 import CustomAxios from "./api";
+import { normalizeReferenceFilterOptions } from "./LeadService";
 
 const createMasterCountry = (data) => {
   return CustomAxios.post("/api/master/country/", data);
@@ -84,7 +85,24 @@ const getMasterPincode = (page, searchvalue, is_active = true) => {
   if (is_active !== null && is_active !== undefined) {
     params.append("is_active", is_active);
   }
+  // Ascending id so ID 1 appears on page 1 (API default is often newest-first).
+  params.append("ordering", "id");
   return CustomAxios.get(`/api/master/pincode/?${params.toString()}`);
+};
+
+/** Read-only pin-code areas (staging master). Supports page, search, pincode. */
+const getMasterPincodeArea = ({ page, search, pincode } = {}) => {
+  const params = new URLSearchParams();
+  if (page) {
+    params.append("page", page);
+  }
+  if (search) {
+    params.append("search", search);
+  }
+  if (pincode) {
+    params.append("pincode", pincode);
+  }
+  return CustomAxios.get(`/api/master/pincode-area/?${params.toString()}`);
 };
 
 const createMasterPincode = (data) => {
@@ -124,7 +142,10 @@ const getMasterActivityOptions = (model_master__name) => {
 };
 
 const getLeadSummaryDetails = () => {
-  return CustomAxios.get(`/api/lead/list-references`);
+  return CustomAxios.get(`/api/lead/list-references`).then((res) => ({
+    ...res,
+    data: normalizeReferenceFilterOptions(res.data),
+  }));
 };
 
 const createLeadSummary = (data) => {
@@ -162,6 +183,16 @@ const getMasterBeat = (page, search) => {
     params.append("search", search);
   }
   return CustomAxios.get(`/api/master/beat/?${params.toString()}`);
+};
+
+/** Map one or more pin codes onto a Beat Master record. */
+const addBeatPincodes = (id, data) => {
+  return CustomAxios.post(`/api/master/beat/${id}/add_pincodes/`, data);
+};
+
+/** Remove a pin code mapping from a Beat Master record. */
+const removeBeatPincode = (id, data) => {
+  return CustomAxios.post(`/api/master/beat/${id}/remove_pincode/`, data);
 };
 
 const getBeatCustomers = (page, search) => {
@@ -566,6 +597,7 @@ const MasterService = {
   getMasterCities,
   updateMasterCity,
   getMasterPincode,
+  getMasterPincodeArea,
   getMergePincodeList,
   createMasterPincode,
   updateMasterPincode,
@@ -576,6 +608,8 @@ const MasterService = {
   getMasterActivityOptions,
   createMasterBeat,
   getMasterBeat,
+  addBeatPincodes,
+  removeBeatPincode,
   getBeatCustomers,
   getBeatLeads,
   removeCustomterBeatList,

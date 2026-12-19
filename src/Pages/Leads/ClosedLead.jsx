@@ -159,6 +159,8 @@ export const ClosedLead = () => {
     state: row.state,
     priority: row.priority,
     stage: row.stage,
+    created_from: row.created_from,
+    lead_type: row.lead_type,
     assigned_to: row.assigned_to,
   }));
 
@@ -172,6 +174,8 @@ export const ClosedLead = () => {
     "STATE",
     "PRIORITY",
     "STAGE",
+    "CREATED FROM",
+    "LEAD TYPE",
     "ASSIGNED TO",
     "ACTION",
   ];

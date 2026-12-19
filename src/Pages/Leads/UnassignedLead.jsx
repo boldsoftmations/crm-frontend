@@ -108,6 +108,8 @@ export const UnassignedLead = () => {
           assigned_to: row.assigned_to,
           company: row.company,
           references: row.references,
+          created_from: row.created_from,
+          lead_type: row.lead_type,
           city: row.city,
           state: row.state,
         };
@@ -130,6 +132,8 @@ export const UnassignedLead = () => {
     { label: "Assign To", key: "assigned_to" },
     { label: "Company", key: "company" },
     { label: "References", key: "references" },
+    { label: "Created From", key: "created_from" },
+    { label: "Lead Type", key: "lead_type" },
     { label: "City", key: "city" },
     { label: "State", key: "state" },
   ];
@@ -326,6 +330,8 @@ export const UnassignedLead = () => {
                   <StyledTableCell align="center">DATE</StyledTableCell>
                   <StyledTableCell align="center">COMPANY</StyledTableCell>
                   <StyledTableCell align="center">REFERENCE</StyledTableCell>
+                  <StyledTableCell align="center">CREATED FROM</StyledTableCell>
+                  <StyledTableCell align="center">LEAD TYPE</StyledTableCell>
                   <StyledTableCell align="center">STAGE</StyledTableCell>
                   <StyledTableCell align="center">CITY</StyledTableCell>
                   <StyledTableCell align="center">STATE</StyledTableCell>
@@ -361,6 +367,12 @@ export const UnassignedLead = () => {
                       </StyledTableCell>
                       <StyledTableCell align="center">
                         {row.references}
+                      </StyledTableCell>
+                      <StyledTableCell align="center">
+                        {row.created_from}
+                      </StyledTableCell>
+                      <StyledTableCell align="center">
+                        {row.lead_type}
                       </StyledTableCell>
                       <StyledTableCell align="center">
                         {row.stage}

@@ -13,6 +13,8 @@ import {
   Table,
   Typography,
   tableCellClasses,
+  Chip,
+  Stack,
 } from "@mui/material";
 import CustomSnackbar from "../../../Components/CustomerSnackbar";
 import { CustomLoader } from "../../../Components/CustomLoader";
@@ -20,9 +22,9 @@ import SearchComponent from "../../../Components/SearchComponent ";
 import { CustomPagination } from "../../../Components/CustomPagination";
 import { Popup } from "../../../Components/Popup";
 import { CreateMasterBeat } from "./CreateMasterBeat";
+import { ManageBeatPincodes } from "./ManageBeatPincodes";
 import MasterService from "../../../services/MasterService";
 
-// Styled components
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     fontSize: 12,
@@ -45,6 +47,24 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   },
 }));
 
+const getBeatPins = (row) => {
+  const raw = (row && row.pincodes) || (row && row.pincode_list) || [];
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw
+    .map((item) => {
+      if (item === null || item === undefined) return "";
+      if (typeof item === "string" || typeof item === "number") {
+        return String(item);
+      }
+      return String(
+        item.pincode || item.pincode__pincode || item.name || item.id || "",
+      );
+    })
+    .filter(Boolean);
+};
+
 export const ViewMasterBeat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [beatData, setBeatData] = useState([]);
@@ -52,6 +72,8 @@ export const ViewMasterBeat = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [openPopup, setOpenPopup] = useState(false);
+  const [pinPopupOpen, setPinPopupOpen] = useState(false);
+  const [selectedBeat, setSelectedBeat] = useState(null);
 
   const [alertMsg, setAlertMsg] = useState({
     message: "",
@@ -81,13 +103,15 @@ export const ViewMasterBeat = () => {
       setIsLoading(true);
       const response = await MasterService.getMasterBeat(
         currentPage,
-        searchQuery
+        searchQuery,
       );
       setBeatData(response.data.results || []);
       setTotalPages(Math.ceil(response.data.count / 25));
     } catch (e) {
       setAlertMsg({
-        message: e.response.data.message || "Error fetching beat list",
+        message:
+          (e.response && e.response.data && e.response.data.message) ||
+          "Error fetching beat list",
         severity: "error",
         open: true,
       });
@@ -99,6 +123,11 @@ export const ViewMasterBeat = () => {
   useEffect(() => {
     getAllMasterBeat();
   }, [currentPage, searchQuery]);
+
+  const openPinManager = (row) => {
+    setSelectedBeat(row);
+    setPinPopupOpen(true);
+  };
 
   return (
     <>
@@ -112,7 +141,6 @@ export const ViewMasterBeat = () => {
 
       <Grid item xs={12}>
         <Paper sx={{ p: 3, m: 3 }}>
-          {/* Header Section */}
           <Grid
             container
             spacing={2}
@@ -138,7 +166,6 @@ export const ViewMasterBeat = () => {
             </Grid>
           </Grid>
 
-          {/* Table Section */}
           <TableContainer
             sx={{
               maxHeight: 480,
@@ -158,20 +185,65 @@ export const ViewMasterBeat = () => {
               <TableHead>
                 <TableRow>
                   <StyledTableCell align="center">Beat Name</StyledTableCell>
+                  <StyledTableCell align="center">Pincodes</StyledTableCell>
+                  <StyledTableCell align="center">Action</StyledTableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {beatData.length > 0 ? (
-                  beatData.map((row, i) => (
-                    <StyledTableRow key={i}>
-                      <StyledTableCell align="center">
-                        {row.name}
-                      </StyledTableCell>
-                    </StyledTableRow>
-                  ))
+                  beatData.map((row, i) => {
+                    const pins = getBeatPins(row);
+                    return (
+                      <StyledTableRow key={row.id || i}>
+                        <StyledTableCell align="center">
+                          {row.name}
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          {pins.length === 0 ? (
+                            <Typography variant="body2" color="text.secondary">
+                              —
+                            </Typography>
+                          ) : (
+                            <Stack
+                              direction="row"
+                              spacing={0.5}
+                              flexWrap="wrap"
+                              justifyContent="center"
+                              sx={{ gap: 0.5 }}
+                            >
+                              {pins.slice(0, 8).map((pin) => (
+                                <Chip
+                                  key={pin}
+                                  label={pin}
+                                  size="small"
+                                  variant="outlined"
+                                />
+                              ))}
+                              {pins.length > 8 ? (
+                                <Chip
+                                  label={`+${pins.length - 8}`}
+                                  size="small"
+                                />
+                              ) : null}
+                            </Stack>
+                          )}
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          <Button
+                            variant="contained"
+                            color="info"
+                            size="small"
+                            onClick={() => openPinManager(row)}
+                          >
+                            Manage Pincodes
+                          </Button>
+                        </StyledTableCell>
+                      </StyledTableRow>
+                    );
+                  })
                 ) : (
                   <TableRow>
-                    <TableCell align="center" colSpan={1}>
+                    <TableCell align="center" colSpan={3}>
                       No data available
                     </TableCell>
                   </TableRow>
@@ -180,7 +252,6 @@ export const ViewMasterBeat = () => {
             </Table>
           </TableContainer>
 
-          {/* Pagination */}
           <Box mt={2}>
             <CustomPagination
               currentPage={currentPage}
@@ -189,7 +260,6 @@ export const ViewMasterBeat = () => {
             />
           </Box>
 
-          {/* Popup */}
           <Popup
             title="Add New Beat"
             openPopup={openPopup}
@@ -199,6 +269,20 @@ export const ViewMasterBeat = () => {
               setOpenPopup={setOpenPopup}
               getAllMasterBeat={getAllMasterBeat}
             />
+          </Popup>
+
+          <Popup
+            title="Manage Beat Pincodes"
+            openPopup={pinPopupOpen}
+            setOpenPopup={setPinPopupOpen}
+          >
+            {selectedBeat ? (
+              <ManageBeatPincodes
+                beat={selectedBeat}
+                onUpdated={getAllMasterBeat}
+                setOpenPopup={setPinPopupOpen}
+              />
+            ) : null}
           </Popup>
         </Paper>
       </Grid>

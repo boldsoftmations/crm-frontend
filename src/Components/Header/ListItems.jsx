@@ -26,6 +26,7 @@ import {
   Assessment as AssessmentIcon,
   ShoppingCart as PurchaseIcon,
   ReportProblem as ComplaintIcon,
+  SupportAgent as SupportAgentIcon,
   ExpandLess,
   ExpandMore,
 } from "@mui/icons-material";
@@ -62,6 +63,7 @@ export const ListItems = ({ setOpen }) => {
     customer_complaint: false,
     sales: false,
     purchase: false,
+    salesField: false,
   });
 
   const handleSubmenuClick = (menu) =>
@@ -94,20 +96,28 @@ export const ListItems = ({ setOpen }) => {
       </ListItem>
       <Collapse in={submenuOpen[menuKey]} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
-          {items.filter(Boolean).map(({ to, text }, index) => (
-            <ListItem
-              button
-              component={RouterLink}
-              to={to}
-              onClick={() => setOpen(false)}
-              selected={isActive(to)}
-              activeClassName="Mui-selected"
-              sx={{ pl: 8 }}
-              key={index}
-            >
-              <ListItemText primary={text} />
-            </ListItem>
-          ))}
+          {items.filter(Boolean).map(({ to, text, state }, index) => {
+            const linkTo = state ? { pathname: to, state } : to;
+            const stateKey = state && state.fieldSalesTab;
+            const selected =
+              isActive(to) &&
+              (!stateKey ||
+                (location.state && location.state.fieldSalesTab === stateKey));
+            return (
+              <ListItem
+                button
+                component={RouterLink}
+                to={linkTo}
+                onClick={() => setOpen(false)}
+                selected={selected}
+                activeClassName="Mui-selected"
+                sx={{ pl: 8 }}
+                key={index}
+              >
+                <ListItemText primary={text} />
+              </ListItem>
+            );
+          })}
         </List>
       </Collapse>
     </>
@@ -147,10 +157,6 @@ export const ListItems = ({ setOpen }) => {
           {
             to: "/master/activity-list",
             text: "Master Activity",
-          },
-          {
-            to: "/master/beat",
-            text: "Beat Master",
           },
           canViewTransportMasterAccess
             ? { to: "/master/transport", text: "Transport Master" }
@@ -216,10 +222,29 @@ export const ListItems = ({ setOpen }) => {
           { to: "/inventory/purchase-return", text: "Purchase Return" },
         ]),
 
+        renderSubmenu("salesField", <DirectionsRunIcon />, "Field Sales Distribution", [
+          { to: "/master/beat", text: "Beat Master" },
+          {
+            to: "/master/customer-visit",
+            text: "Beat Customer",
+            state: { fieldSalesTab: "beat-customer" },
+          },
+          {
+            to: "/master/customer-visit",
+            text: "Customer Visit List",
+            state: { fieldSalesTab: "customer-visit" },
+          },
+          {
+            to: "/master/customer-visit",
+            text: "Lead Visit List",
+            state: { fieldSalesTab: "lead-visit" },
+          },
+          { to: "/sales-field/analytics", text: "Sales Field Distribution Analytics" },
+        ]),
         renderListItem(
-          "/master/customer-visit",
-          <DirectionsRunIcon />,
-          "Field Sales",
+          "/support-tickets",
+          <SupportAgentIcon />,
+          "Support Tickets",
         ),
         renderListItem("/task/view-task", <AssignmentTurnedInIcon />, "Task"),
         renderListItem("/user/faq", <HelpOutlineIcon />, "Script"),
@@ -724,10 +749,6 @@ export const ListItems = ({ setOpen }) => {
             to: "/master/activity-list",
             text: "Master Activity",
           },
-          {
-            to: "/master/beat",
-            text: "Beat Master",
-          },
           canViewTransportMasterAccess
             ? { to: "/master/transport", text: "Transport Master" }
             : null,
@@ -739,11 +760,25 @@ export const ListItems = ({ setOpen }) => {
               "Transport Finder",
             )
           : null,
-        renderListItem(
-          "/master/customer-visit",
-          <DirectionsRunIcon />,
-          "Field Sales",
-        ),
+        renderSubmenu("salesField", <DirectionsRunIcon />, "Sales Field", [
+          { to: "/master/beat", text: "Beat Master" },
+          {
+            to: "/master/customer-visit",
+            text: "Beat Customer",
+            state: { fieldSalesTab: "beat-customer" },
+          },
+          {
+            to: "/master/customer-visit",
+            text: "Customer Visit List",
+            state: { fieldSalesTab: "customer-visit" },
+          },
+          {
+            to: "/master/customer-visit",
+            text: "Lead Visit List",
+            state: { fieldSalesTab: "lead-visit" },
+          },
+          { to: "/sales-field/analytics", text: "Sales Field Distribution Analytics" },
+        ]),
         renderSubmenu("invoice", <InsertDriveFileIcon />, "Invoice", [
           { to: "/invoice/performa-invoice-tab", text: "Performa Invoice" },
         ]),
@@ -788,10 +823,6 @@ export const ListItems = ({ setOpen }) => {
             to: "/master/activity-list",
             text: "Master Activity",
           },
-          {
-            to: "/master/beat",
-            text: "Beat Master",
-          },
           canViewTransportMasterAccess
             ? {
                 to: "/master/transport",
@@ -806,11 +837,25 @@ export const ListItems = ({ setOpen }) => {
               "Transport Finder",
             )
           : null,
-        renderListItem(
-          "/master/customer-visit",
-          <DirectionsRunIcon />,
-          "Field Sales",
-        ),
+        renderSubmenu("salesField", <DirectionsRunIcon />, "Sales Field", [
+          { to: "/master/beat", text: "Beat Master" },
+          {
+            to: "/master/customer-visit",
+            text: "Beat Customer",
+            state: { fieldSalesTab: "beat-customer" },
+          },
+          {
+            to: "/master/customer-visit",
+            text: "Customer Visit List",
+            state: { fieldSalesTab: "customer-visit" },
+          },
+          {
+            to: "/master/customer-visit",
+            text: "Lead Visit List",
+            state: { fieldSalesTab: "lead-visit" },
+          },
+          { to: "/sales-field/analytics", text: "Sales Field Distribution Analytics" },
+        ]),
         renderSubmenu("invoice", <InsertDriveFileIcon />, "Invoice", [
           { to: "/invoice/performa-invoice-tab", text: "Performa Invoice" },
         ]),

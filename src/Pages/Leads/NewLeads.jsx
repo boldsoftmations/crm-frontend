@@ -245,6 +245,8 @@ export const NewLeads = () => {
     "STATE",
     "PRIORITY",
     "STAGE",
+    "CREATED FROM",
+    "LEAD TYPE",
     "ASSIGNED BY",
     "PIN",
     "ACTION",
@@ -258,6 +260,8 @@ export const NewLeads = () => {
     "STATE",
     "PRIORITY",
     "STAGE",
+    "CREATED FROM",
+    "LEAD TYPE",
     "ASSIGNED BY",
     "ASSIGNED TO",
     "PIN",
@@ -465,6 +469,12 @@ export const NewLeads = () => {
                     </StyledTableCell>
                     <StyledTableCell align="center">
                       {row.stage}
+                    </StyledTableCell>
+                    <StyledTableCell align="center">
+                      {row.created_from}
+                    </StyledTableCell>
+                    <StyledTableCell align="center">
+                      {row.lead_type}
                     </StyledTableCell>
                     <StyledTableCell align="center">
                       {row.assigned_by}

@@ -88,7 +88,14 @@ const EmployeesCurrentLocation = ({ employeesCurrentLocation }) => {
                 Employee Name - {employeesCurrentLocation[currentLocation].user}
               </div>
               <div style={{ fontSize: "12px", color: "#C19EE0" }}>
-                {employeesCurrentLocation[currentLocation].check_in_time}
+                Check-in -{" "}
+                {employeesCurrentLocation[currentLocation].check_in_time ||
+                  "-"}
+              </div>
+              <div style={{ fontSize: "12px", color: "#C19EE0" }}>
+                Check-out -{" "}
+                {employeesCurrentLocation[currentLocation].check_out_time ||
+                  "-"}
               </div>
             </div>
           </Overlay>

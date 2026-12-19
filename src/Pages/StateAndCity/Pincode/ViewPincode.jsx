@@ -274,11 +274,49 @@ function Row({
   canAdmin,
 }) {
   const [open, setOpen] = useState(false);
+  const [areas, setAreas] = useState([]);
+  const [areasLoading, setAreasLoading] = useState(false);
 
   const aliases =
     row.pincode_aliases && row.pincode_aliases.length > 0
       ? row.pincode_aliases
       : [];
+
+  useEffect(() => {
+    if (!open || !row.pincode) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const loadAreas = async () => {
+      setAreasLoading(true);
+      try {
+        const response = await MasterService.getMasterPincodeArea({
+          page: "all",
+          pincode: row.pincode,
+        });
+        const results = Array.isArray(response.data)
+          ? response.data
+          : response.data.results || [];
+        if (!cancelled) {
+          setAreas(results);
+        }
+      } catch {
+        if (!cancelled) {
+          setAreas([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setAreasLoading(false);
+        }
+      }
+    };
+
+    loadAreas();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, row.pincode]);
 
   return (
     <>
@@ -387,6 +425,61 @@ function Row({
                         sx={{ color: "#999" }}
                       >
                         No aliases found
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+
+              <Typography
+                variant="h6"
+                gutterBottom
+                component="div"
+                sx={{ mt: 2 }}
+              >
+                Areas
+              </Typography>
+              <Table size="small" aria-label="pincode-areas">
+                <TableHead>
+                  <TableRow>
+                    <TableCell align="center">AREA NAME</TableCell>
+                    <TableCell align="center">DISTRICT</TableCell>
+                    <TableCell align="center">STATE</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {areasLoading ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={3}
+                        align="center"
+                        sx={{ color: "#999" }}
+                      >
+                        Loading areas...
+                      </TableCell>
+                    </TableRow>
+                  ) : areas.length > 0 ? (
+                    areas.map((area, i) => (
+                      <StyledTableRow key={area.id ? area.id : i}>
+                        <StyledTableCell align="center">
+                          {area.name || "—"}
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          {area.district || "—"}
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          {area.state || "—"}
+                        </StyledTableCell>
+                      </StyledTableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={3}
+                        align="center"
+                        sx={{ color: "#999" }}
+                      >
+                        No areas found
                       </TableCell>
                     </TableRow>
                   )}
