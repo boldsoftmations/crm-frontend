@@ -1,7 +1,7 @@
 {
   "main.css": "/crm-frontend/static/css/main.2d789b8b.chunk.css",
-  "main.js": "/crm-frontend/static/js/main.12a0f8c2.chunk.js",
-  "main.js.map": "/crm-frontend/static/js/main.12a0f8c2.chunk.js.map",
+  "main.js": "/crm-frontend/static/js/main.369117e5.chunk.js",
+  "main.js.map": "/crm-frontend/static/js/main.369117e5.chunk.js.map",
   "runtime~main.js": "/crm-frontend/static/js/runtime~main.94dfa9f0.js",
   "runtime~main.js.map": "/crm-frontend/static/js/runtime~main.94dfa9f0.js.map",
   "static/css/2.89f47ad3.chunk.css": "/crm-frontend/static/css/2.89f47ad3.chunk.css",
@@ -12,7 +12,7 @@
   "static/js/4.67a1b020.chunk.js": "/crm-frontend/static/js/4.67a1b020.chunk.js",
   "static/js/4.67a1b020.chunk.js.map": "/crm-frontend/static/js/4.67a1b020.chunk.js.map",
   "index.html": "/crm-frontend/index.html",
-  "precache-manifest.74c6c5ddd52e9b8a566732054ad6388b.js": "/crm-frontend/precache-manifest.74c6c5ddd52e9b8a566732054ad6388b.js",
+  "precache-manifest.db89ade75e8f9566371456bec25c828d.js": "/crm-frontend/precache-manifest.db89ade75e8f9566371456bec25c828d.js",
   "service-worker.js": "/crm-frontend/service-worker.js",
   "static/css/2.89f47ad3.chunk.css.map": "/crm-frontend/static/css/2.89f47ad3.chunk.css.map",
   "static/css/main.2d789b8b.chunk.css.map": "/crm-frontend/static/css/main.2d789b8b.chunk.css.map",

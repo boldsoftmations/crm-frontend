@@ -1,11 +1,11 @@
 self.__precacheManifest = [
   {
-    "revision": "e2ac8f472ca6ec365de3",
+    "revision": "4f46e2e14685e1800ce1",
     "url": "/crm-frontend/static/css/main.2d789b8b.chunk.css"
   },
   {
-    "revision": "e2ac8f472ca6ec365de3",
-    "url": "/crm-frontend/static/js/main.12a0f8c2.chunk.js"
+    "revision": "4f46e2e14685e1800ce1",
+    "url": "/crm-frontend/static/js/main.369117e5.chunk.js"
   },
   {
     "revision": "3f36f2e2badde98831b4",
@@ -64,7 +64,7 @@ self.__precacheManifest = [
     "url": "/crm-frontend/static/media/MAINTENANCE.2a4fa97a.gif"
   },
   {
-    "revision": "0dfd3044b27bbfe06eea0a46a8c60cf1",
+    "revision": "711e370865f66f9cd3d5982fd60f4c5a",
     "url": "/crm-frontend/index.html"
   }
 ];
