@@ -177,8 +177,8 @@ const StockRportView = () => {
         closing_stock: row.closing_stock,
 
         available_stock: row.available_stock,
-        rate: row.rate ?? "",
-        amount: row.amount ?? "",
+        rate: row.rate != null ? row.rate : "",
+        amount: row.amount != null ? row.amount : "",
       };
     });
   // const stateOption = ["M1", "M2", "D1", "T1", "BS1"];
