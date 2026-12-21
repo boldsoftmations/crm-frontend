@@ -132,6 +132,8 @@ const StockRportView = () => {
     "INVOICED STOCK",
     "CLOSE STOCK",
     "AVAILABLE STOCK",
+    "RATE",
+    "AMOUNT",
   ];
 
   // available_stock: "40.00";
@@ -155,6 +157,8 @@ const StockRportView = () => {
     { label: "CLOSE STOCK", key: "closing_stock" },
 
     { label: "AVAILABLE STOCK", key: "available_stock" },
+    { label: "RATE", key: "rate" },
+    { label: "AMOUNT", key: "amount" },
   ];
   const DateOptions = ["Today", "Custom Date"];
 
@@ -173,6 +177,8 @@ const StockRportView = () => {
         closing_stock: row.closing_stock,
 
         available_stock: row.available_stock,
+        rate: row.rate ?? "",
+        amount: row.amount ?? "",
       };
     });
   // const stateOption = ["M1", "M2", "D1", "T1", "BS1"];
