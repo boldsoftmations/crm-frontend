@@ -25,6 +25,9 @@ import { PotentialTurnover } from "./Potential Turnover/PotentialTurnover";
 import EmployeeReport from "./employeReport/EmployeeReport";
 import CustomDateFilterPopup from "../../Components/CustomDateFilterPopup";
 import AuditRportView from "./AuditReport/AuditRportView";
+import { formatDate } from "../../utility/dateUtils";
+import { MessageAlert } from "../../Components/MessageAlert";
+import { useNotificationHandling } from "../../Components/useNotificationHandling ";
 
 export function Report() {
   const [open, setOpen] = useState(false);
@@ -32,10 +35,12 @@ export function Report() {
   const [activeTab, setActiveTab] = useState(0);
   const [endDate, setEndDate] = useState(new Date());
   const [startDate, setStartDate] = useState(new Date()); // set default value as current date
-  const minDate = new Date().toISOString().split("T")[0];
-  const maxDate = new Date("2030-12-31").toISOString().split("T")[0];
+  const minDate = formatDate(new Date());
+  const maxDate = formatDate(new Date("2030-12-31T00:00:00"));
   const data = useSelector((state) => state.auth);
   const userData = data.profile;
+  const { handleError, handleCloseSnackbar, alertInfo } =
+    useNotificationHandling();
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
     orderBookSummary,
@@ -58,41 +63,49 @@ export function Report() {
   //   setEndDate(date);
   // };
 
+  const applyProfitDateRange = (nextStartDate, nextEndDate) => {
+    setStartDate(nextStartDate);
+    setEndDate(nextEndDate);
+    getFilterByDailyProfitableReports(nextStartDate, nextEndDate);
+  };
+
   const handleChange = (event) => {
     const selectedValue = event.target.value;
 
     if (selectedValue === "Today") {
       const today = new Date();
-      setEndDate(today);
-      setStartDate(today);
+      applyProfitDateRange(today, today);
     } else if (selectedValue === "Yesterday") {
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
-      setEndDate(yesterday);
-      setStartDate(yesterday);
+      applyProfitDateRange(yesterday, yesterday);
     } else if (selectedValue === "Last 7 Days") {
-      const endDate = new Date();
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - 7);
-      setEndDate(endDate);
-      setStartDate(startDate);
+      const nextEndDate = new Date();
+      const nextStartDate = new Date();
+      nextStartDate.setDate(nextStartDate.getDate() - 7);
+      applyProfitDateRange(nextStartDate, nextEndDate);
     } else if (selectedValue === "Last 30 Days") {
-      const endDate = new Date();
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - 30);
-      setEndDate(endDate);
-      setStartDate(startDate);
+      const nextEndDate = new Date();
+      const nextStartDate = new Date();
+      nextStartDate.setDate(nextStartDate.getDate() - 30);
+      applyProfitDateRange(nextStartDate, nextEndDate);
     } else if (selectedValue === "This Month") {
-      const endDate = new Date();
-      const startDate = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
-      setEndDate(endDate);
-      setStartDate(startDate);
+      const nextEndDate = new Date();
+      const nextStartDate = new Date(
+        nextEndDate.getFullYear(),
+        nextEndDate.getMonth(),
+        1,
+      );
+      applyProfitDateRange(nextStartDate, nextEndDate);
     } else if (selectedValue === "Last Month") {
-      const endDate = new Date();
-      endDate.setDate(0);
-      const startDate = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
-      setEndDate(endDate);
-      setStartDate(startDate);
+      const nextEndDate = new Date();
+      nextEndDate.setDate(0);
+      const nextStartDate = new Date(
+        nextEndDate.getFullYear(),
+        nextEndDate.getMonth(),
+        1,
+      );
+      applyProfitDateRange(nextStartDate, nextEndDate);
     } else if (selectedValue === "Custom Date") {
       // Handle custom date logic, for example:
       setStartDate(new Date());
@@ -104,10 +117,6 @@ export function Report() {
   const getResetData = () => {
     setStartDate(new Date());
     setEndDate(new Date());
-  };
-
-  const handleTabChange = (index) => {
-    setActiveTab(index);
   };
 
   const specialAccessEmails = new Set([
@@ -143,6 +152,13 @@ export function Report() {
       label:"Audit"
     }
   ];
+
+  const handleTabChange = (index) => {
+    setActiveTab(index);
+    if (index === 7 && hasSpecialAccess) {
+      getFilterByDailyProfitableReports(startDate, endDate);
+    }
+  };
 
   useEffect(() => {
     getAllDashboardDetails();
@@ -193,11 +209,14 @@ export function Report() {
     }
   };
 
-  const getFilterByDailyProfitableReports = async () => {
+  const getFilterByDailyProfitableReports = async (
+    rangeStart = startDate,
+    rangeEnd = endDate,
+  ) => {
     try {
       setOpen(true);
-      const StartDate = startDate ? startDate.toISOString().split("T")[0] : "";
-      const EndDate = endDate ? endDate.toISOString().split("T")[0] : "";
+      const StartDate = formatDate(rangeStart);
+      const EndDate = formatDate(rangeEnd);
       let response =
         await DashboardService.getDailyProfitableReportsDataByFilter(
           StartDate,
@@ -205,12 +224,12 @@ export function Report() {
         );
       dispatch({
         type: "SET_DAILY_PROFITABLE_REPORTS_FILTER_DATA",
-        payload: response.data,
+        payload: Array.isArray(response.data) ? response.data : [],
       });
       setOpen(false);
     } catch (err) {
       setOpen(false);
-      console.log("Dashboard Filter By error", err);
+      handleError(err);
     }
   };
 
@@ -277,6 +296,12 @@ export function Report() {
 
   return (
     <div>
+      <MessageAlert
+        open={alertInfo.open}
+        onClose={handleCloseSnackbar}
+        severity={alertInfo.severity}
+        message={alertInfo.message}
+      />
       <CustomLoader open={open} />
       <div>
         <CustomTabs
